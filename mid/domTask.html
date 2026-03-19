@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #cfcfcf;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 60px;
+      margin-top: 30px;
+    }
+
+    .input-section {
+      margin-top: 40px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 18px;
+      width: 250px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      border: 1px solid #555;
+      background-color: #ddd;
+    }
+
+    #list {
+      width: 60%;
+      margin: 40px auto;
+      padding: 0;
+    }
+
+    li {
+      list-style: none;
+      background-color: yellow;
+      margin: 10px 0;
+      padding: 20px;
+      font-size: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group button {
+      margin-left: 10px;
+      border: none;
+      color: white;
+    }
+
+    .edit {
+      background-color: #4CAF50;
+    }
+
+    .delete {
+      background-color: #f44336;
+    }
+
+    .present {
+      background-color: lightgreen !important;
+    }
+
+    .highlight {
+      border: 4px solid black;
+    }
+
+    .bottom-btn {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Student List</h1>
+
+<div class="input-section">
+  <label>Student Name:</label>
+  <input type="text" id="name" placeholder="Enter student name">
+  <input type="text" id="roll" placeholder="Roll No">
+  <button id="addBtn" disabled>Add Student</button>
+</div>
+
+<br>
+<input type="text" id="search" placeholder="Search student">
+
+<ul id="list"></ul>
+
+<p id="count">Total students: 0</p>
+<p id="attendance">Present: 0, Absent: 0</p>
+
+<div class="bottom-btn">
+  <button onclick="sortList()">Sort A–Z</button>
+  <button onclick="highlightFirst()">Highlight Students</button>
+</div>
+
+<script>
+  const nameInput = document.getElementById('name');
+  const rollInput = document.getElementById('roll');
+  const addBtn = document.getElementById('addBtn');
+  const list = document.getElementById('list');
+  const countText = document.getElementById('count');
+  const attendanceText = document.getElementById('attendance');
+  const searchInput = document.getElementById('search');
+
+  nameInput.addEventListener('input', () => {
+    addBtn.disabled = nameInput.value.trim() === '';
+  });
+
+  addBtn.onclick = () => {
+    const name = nameInput.value;
+    const roll = rollInput.value;
+
+    const li = document.createElement('li');
+
+    const text = document.createElement('span');
+    text.innerText = `${roll} – ${name}`;
+
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'btn-group';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.onchange = () => {
+      li.classList.toggle('present');
+      updateAttendance();
+    };
+
+    const editBtn = document.createElement('button');
+    editBtn.innerText = 'Edit';
+    editBtn.className = 'edit';
+    editBtn.onclick = () => {
+      const newName = prompt('Enter new name:', name);
+      const newRoll = prompt('Enter new roll:', roll);
+      if (newName && newRoll) {
+        text.innerText = `${newRoll} – ${newName}`;
+      }
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.innerText = 'Delete';
+    delBtn.className = 'delete';
+    delBtn.onclick = () => {
+      if (confirm('Are you sure you want to delete this student?')) {
+        li.remove();
+        updateCount();
+        updateAttendance();
+      }
+    };
+
+    btnGroup.appendChild(checkbox);
+    btnGroup.appendChild(editBtn);
+    btnGroup.appendChild(delBtn);
+
+    li.appendChild(text);
+    li.appendChild(btnGroup);
+
+    list.appendChild(li);
+
+    nameInput.value = '';
+    rollInput.value = '';
+    addBtn.disabled = true;
+
+    updateCount();
+    updateAttendance();
+  };
+
+  function updateCount() {
+    countText.innerText = `Total students: ${list.children.length}`;
+  }
+
+  function updateAttendance() {
+    let present = 0;
+    let total = list.children.length;
+
+    Array.from(list.children).forEach(li => {
+      if (li.classList.contains('present')) present++;
+    });
+
+    attendanceText.innerText = `Present: ${present}, Absent: ${total - present}`;
+  }
+
+  searchInput.addEventListener('input', () => {
+    const value = searchInput.value.toLowerCase();
+
+    Array.from(list.children).forEach(li => {
+      const text = li.innerText.toLowerCase();
+      li.style.display = text.includes(value) ? '' : 'none';
+    });
+  });
+
+  function sortList() {
+    const items = Array.from(list.children);
+    items.sort((a, b) => a.innerText.localeCompare(b.innerText));
+    items.forEach(item => list.appendChild(item));
+  }
+
+  function highlightFirst() {
+    Array.from(list.children).forEach(li => li.classList.remove('highlight'));
+    if (list.firstElementChild) {
+      list.firstElementChild.classList.add('highlight');
+    }
+  }
+</script>
+
+</body>
+</html>
